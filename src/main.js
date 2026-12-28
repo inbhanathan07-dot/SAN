@@ -161,8 +161,10 @@
         this.pulseMovesCard('pulse-refund');
         const names = res.refunds.map(r => r.label).join(' · ');
         this.showToast(`EXACT MATCH! ${names}`, 'gold');
-      } else if (this.polar.movesLeft === 0 && !res.allLocked) {
-        this.showToast('0 moves left — Launch to test, Undo (Z), or Reset (R)', 'danger');
+      } else if (this.physics.getOutcome() === 'out_of_moves') {
+        this.audio.playBlocked();
+        this.pulseMovesCard('zero-moves');
+        this.showToast('Out of moves! Press Undo (Z) or Reset (R) to retry', 'danger');
       } else if (res.allLocked) {
         this.showToast('All stress lines locked — press LAUNCH (Space)!', '');
       }

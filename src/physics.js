@@ -117,6 +117,13 @@
       this.exitSeal = 0;
     }
 
+    getOutcome() {
+      if (this.mode === 'won') return 'won';
+      if (this.mode === 'failed') return 'lost';
+      if (this.polar.movesLeft <= 0 && !this.polar.getLockSummary().allLocked) return 'out_of_moves';
+      return 'active';
+    }
+
     launch() {
       if (this.mode === 'won') return;
       this.resetRun();

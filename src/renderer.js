@@ -1175,6 +1175,20 @@
         this._drawValveDial(ctx, vs, t, isHovered, isActive, isFocused, polar.movesLeft === 0);
       }
 
+      // On-canvas Remaining Moves & Win/Lose status pill on console top-left
+      const allLocked = polar.getLockSummary().allLocked;
+      ctx.fillStyle = polar.movesLeft === 0 && !allLocked ? 'rgba(62, 16, 28, 0.9)' : 'rgba(8, 24, 42, 0.88)';
+      ctx.strokeStyle = polar.movesLeft === 0 && !allLocked ? '#ff6986' : 'rgba(130, 224, 255, 0.35)';
+      ctx.lineWidth = 1.4;
+      this._roundRect(ctx, 198, 536, 128, 24, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = polar.movesLeft === 0 && !allLocked ? '#ff9eb2' : '#d8f6ff';
+      ctx.font = '700 10.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`MOVES LEFT: ${polar.movesLeft}`, 262, 548);
+
       ctx.restore();
     }
 
