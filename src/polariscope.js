@@ -73,6 +73,17 @@
       return Math.pow(Math.sin(rad), 2);
     }
 
+    getBeamAngle() {
+      return this.getAngle('P');
+    }
+
+    isExactMatch(valveId) {
+      const targetAngle = this.getAngle(valveId);
+      return this.level.bridges.some(
+        b => !b.safePass && b.valveId === valveId && b.targetAngle === targetAngle && (!b.requiresCross || this.isCrossLocked())
+      );
+    }
+
     isCrossLocked() {
       if (!this.level.hasCrossPair) return true;
       return this.getCrossDiff() === 90;

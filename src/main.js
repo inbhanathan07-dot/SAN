@@ -155,6 +155,7 @@
       const coupled = res.affected && res.affected.length > 1;
       this.audio.playDetent(pitch, coupled);
 
+      this.physics.spawnFilterGlow(valveId, res.crossLocked);
       this.physics.spawnRefundEffects(res);
       if (res.refunds && res.refunds.length > 0) {
         this.pulseMovesCard('pulse-refund');

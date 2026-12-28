@@ -154,6 +154,29 @@
       return { x1: b.x1, y1, x2: b.x2, y2 };
     }
 
+    // Spawn glowing light ring & icy sparks around a rotated cross-filter valve
+    spawnFilterGlow(valveId, crossLocked) {
+      const vs = this.polar.valves[valveId];
+      if (!vs) return;
+      const { x, y, r, accent } = vs.def;
+      const color = crossLocked ? '#7bffca' : accent;
+      this.rings.push({ x, y, r: r * 0.85, maxR: r + 34, life: 0.32, maxLife: 0.32, color });
+      for (let i = 0; i < 6; i++) {
+        const ang = (vs.angle * Math.PI) / 180 + (i * Math.PI) / 3;
+        this.particles.push({
+          x: x + Math.cos(ang) * r,
+          y: y + Math.sin(ang) * r,
+          vx: Math.cos(ang) * 48,
+          vy: Math.sin(ang) * 48,
+          r: 2.2,
+          life: 0.28,
+          maxLife: 0.28,
+          color,
+          kind: 'spark'
+        });
+      }
+    }
+
     // Spawn a dramatic refund crystal orb that flies from world pos -> top-center Moves HUD badge
     spawnRefundEffects(events) {
       if (!events) return;
