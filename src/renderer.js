@@ -377,16 +377,25 @@
       ctx.translate(640, 290);
       ctx.rotate(rad);
       ctx.strokeStyle = polar.isCrossLocked()
-        ? `rgba(148, 245, 255, ${0.06 + cross * 0.05})`
-        : `rgba(140, 200, 235, ${0.025 + cross * 0.04})`;
-      ctx.lineWidth = 1.25;
-      const drift = (t * 18) % 52;
+        ? `rgba(148, 245, 255, ${0.09 + cross * 0.08})`
+        : `rgba(110, 195, 245, ${0.04 + cross * 0.06})`;
+      ctx.lineWidth = polar.isCrossLocked() ? 1.8 : 1.25;
+      const drift = (t * 24) % 52;
       for (let y = -520; y <= 520; y += 52) {
         ctx.beginPath();
         ctx.moveTo(-760, y + drift);
         ctx.lineTo(760, y + drift);
         ctx.stroke();
       }
+
+      // Animated icy-blue interference pulse wave along the polarized beam
+      const waveY = ((t * 95) % 680) - 340;
+      const wg = ctx.createLinearGradient(0, waveY - 36, 0, waveY + 36);
+      wg.addColorStop(0, 'rgba(92, 220, 255, 0)');
+      wg.addColorStop(0.5, `rgba(120, 236, 255, ${0.06 + cross * 0.1})`);
+      wg.addColorStop(1, 'rgba(92, 220, 255, 0)');
+      ctx.fillStyle = wg;
+      ctx.fillRect(-760, waveY - 36, 1520, 72);
       ctx.restore();
     }
 
