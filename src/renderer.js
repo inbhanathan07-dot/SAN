@@ -346,29 +346,30 @@
 
     drawPolarizedBeams(ctx, level, polar, t) {
       const cross = polar.getCrossTransmission();
-      const pAngle = polar.getAngle('P');
+      const pAngle = polar.getBeamAngle();
       const rad = (pAngle * Math.PI) / 180;
+      const dirShift = Math.cos(rad) * 260;
 
       ctx.save();
-      const alphaBase = 0.035 + cross * 0.11;
+      const alphaBase = 0.05 + cross * 0.14;
 
-      // Overhead polariscope beam fan illuminating the bridge chamber
-      const beam = ctx.createLinearGradient(640 - Math.cos(rad) * 320, 50, 640 + Math.cos(rad) * 320, 520);
+      // Overhead polariscope beam fan that visibly sweeps direction as P rotates
+      const beam = ctx.createLinearGradient(640 - dirShift, 50, 640 + dirShift, 520);
       if (polar.isCrossLocked()) {
-        beam.addColorStop(0, `rgba(92, 238, 255, ${alphaBase * 0.4})`);
-        beam.addColorStop(0.5, `rgba(145, 252, 255, ${alphaBase * 1.15})`);
+        beam.addColorStop(0, `rgba(92, 238, 255, ${alphaBase * 0.45})`);
+        beam.addColorStop(0.5, `rgba(145, 252, 255, ${alphaBase * 1.25})`);
         beam.addColorStop(1, `rgba(255, 224, 150, ${alphaBase * 0.45})`);
       } else {
-        beam.addColorStop(0, `rgba(90, 160, 210, ${alphaBase * 0.3})`);
-        beam.addColorStop(0.5, `rgba(120, 195, 240, ${alphaBase * 0.85})`);
-        beam.addColorStop(1, `rgba(90, 160, 210, ${alphaBase * 0.2})`);
+        beam.addColorStop(0, `rgba(90, 160, 210, ${alphaBase * 0.35})`);
+        beam.addColorStop(0.5, `rgba(120, 195, 240, ${alphaBase * 0.95})`);
+        beam.addColorStop(1, `rgba(90, 160, 210, ${alphaBase * 0.25})`);
       }
       ctx.fillStyle = beam;
       ctx.beginPath();
-      ctx.moveTo(260, 64);
-      ctx.lineTo(1020, 64);
-      ctx.lineTo(1180, 520);
-      ctx.lineTo(100, 520);
+      ctx.moveTo(480 - dirShift * 0.35, 64);
+      ctx.lineTo(800 - dirShift * 0.35, 64);
+      ctx.lineTo(1160 + dirShift * 0.75, 520);
+      ctx.lineTo(120 + dirShift * 0.75, 520);
       ctx.closePath();
       ctx.fill();
 
