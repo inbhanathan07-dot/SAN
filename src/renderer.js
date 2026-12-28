@@ -398,6 +398,19 @@
       ctx.fillStyle = wg;
       ctx.fillRect(-760, waveY - 36, 1520, 72);
       ctx.restore();
+
+      // Overhead Polariscope Emitter Aperture synced to Polarizer angle
+      ctx.save();
+      ctx.translate(640 - dirShift * 0.35, 64);
+      ctx.fillStyle = 'rgba(10, 28, 46, 0.92)';
+      ctx.strokeStyle = polar.isCrossLocked() ? '#7bffca' : 'rgba(130, 228, 255, 0.65)';
+      ctx.lineWidth = 2;
+      this._roundRect(ctx, -38, -10, 76, 16, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = polar.isCrossLocked() ? '#a8ffea' : '#7ae8ff';
+      ctx.fillRect(-22, -4, 44, 4);
+      ctx.restore();
     }
 
     drawMist(ctx, physics) {
