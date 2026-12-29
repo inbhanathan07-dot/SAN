@@ -24,6 +24,8 @@
   let planets = [];
   let accretionDust = [];
   let probes = [];
+  let player = null;
+  const keys = { up: false, down: false, left: false, right: false };
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -79,6 +81,16 @@
       });
     }
     probes = [];
+    player = {
+      x: cx + 220,
+      y: cy,
+      vx: 0,
+      vy: -135,
+      angle: -Math.PI * 0.5,
+      r: 10,
+      thrusting: false,
+      trail: []
+    };
   }
 
   function spawnProbe(x, y) {
@@ -132,6 +144,53 @@
       pr.life -= dt;
       pr.trail.push({ x: pr.x, y: pr.y });
       if (pr.trail.length > 48) pr.trail.shift();
+    }
+
+    // Update player spacecraft with smooth keyboard thrust & gravity well pull
+    if (player) {
+      const turnSpeed = 3.4;
+      const thrustPower = 290;
+      if (keys.left) player.angle -= turnSpeed * dt;
+      if (keys.right) player.angle += turnSpeed * dt;
+
+      player.thrusting = keys.up || keys.down;
+      if (keys.up) {
+        player.vx += Math.cos(player.angle) * thrustPower * dt;
+        player.vy += Math.sin(player.angle) * thrustPower * dt;
+      }
+      if (keys.down) {
+        player.vx -= Math.cos(player.angle) * thrustPower * 0.6 * dt;
+        player.vy -= Math.sin(player.angle) * thrustPower * 0.6 * dt;
+      }
+
+      const pdx = cx - player.x;
+      const pdy = cy - player.y;
+      const pDistSq = pdx * pdx + pdy * pdy;
+      const pDist = Math.sqrt(pDistSq);
+      if (pDist < 32) {
+        player.x = cx + 220;
+        player.y = cy;
+        player.vx = 0;
+        player.vy = -135;
+        player.angle = -Math.PI * 0.5;
+        player.trail = [];
+      } else {
+        const pAcc = GM / Math.max(pDistSq, 1200);
+        player.vx += (pdx / pDist) * pAcc * dt;
+        player.vy += (pdy / pDist) * pAcc * dt;
+        player.vx *= Math.pow(0.992, dt * 60);
+        player.vy *= Math.pow(0.992, dt * 60);
+        player.x += player.vx * dt;
+        player.y += player.vy * dt;
+
+        if (player.x < -20) player.x = width + 20;
+        if (player.x > width + 20) player.x = -20;
+        if (player.y < -20) player.y = height + 20;
+        if (player.y > height + 20) player.y = -20;
+
+        player.trail.push({ x: player.x, y: player.y });
+        if (player.trail.length > 36) player.trail.shift();
+      }
     }
   }
 
@@ -324,6 +383,54 @@
     drawGravityWell();
     drawPlanets();
     drawProbes();
+    drawPlayer();
+  }
+
+  function drawPlayer() {
+    if (!player) return;
+    if (player.trail.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.42)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(player.trail[0].x, player.trail[0].y);
+      for (let i = 1; i < player.trail.length; i++) {
+        if (Math.hypot(player.trail[i].x - player.trail[i - 1].x, player.trail[i].y - player.trail[i - 1].y) < 100) {
+          ctx.lineTo(player.trail[i].x, player.trail[i].y);
+        } else {
+          ctx.moveTo(player.trail[i].x, player.trail[i].y);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    ctx.rotate(player.angle);
+
+    if (player.thrusting) {
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.moveTo(-8, -4);
+      ctx.lineTo(-18 - Math.random() * 6, 0);
+      ctx.lineTo(-8, 4);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(13, 0);
+    ctx.lineTo(-9, -8);
+    ctx.lineTo(-5, 0);
+    ctx.lineTo(-9, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
   }
 
   let last = performance.now();
@@ -355,6 +462,22 @@
   canvas.addEventListener('pointerdown', (e) => {
     const rect = canvas.getBoundingClientRect();
     spawnProbe(e.clientX - rect.left, e.clientY - rect.top);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || e.key === 'ArrowUp') keys.up = true;
+    if (k === 's' || e.key === 'ArrowDown') keys.down = true;
+    if (k === 'a' || e.key === 'ArrowLeft') keys.left = true;
+    if (k === 'd' || e.key === 'ArrowRight') keys.right = true;
+  });
+
+  window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || e.key === 'ArrowUp') keys.up = false;
+    if (k === 's' || e.key === 'ArrowDown') keys.down = false;
+    if (k === 'a' || e.key === 'ArrowLeft') keys.left = false;
+    if (k === 'd' || e.key === 'ArrowRight') keys.right = false;
   });
 
   resize();
