@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2D Space Environment — Gravity Well</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="spaceCanvas" aria-label="2D Space Environment with Stars, Planets, and Central Gravity Well"></canvas>
+
+    <header class="hud">
+      <div class="title-pill">
+        <span class="dot"></span>
+        <span>GRAVITY WELL</span>
+        <span class="sub">2D Space Environment</span>
+      </div>
+      <div class="controls">
+        <label class="slider-wrap">
+          <span>Gravity</span>
+          <input id="gravitySlider" type="range" min="0.4" max="2.2" step="0.1" value="1.0" />
+        </label>
+        <button id="btnGrid" class="btn active">Grid</button>
+        <button id="btnOrbits" class="btn active">Orbits</button>
+        <button id="btnPause" class="btn">Pause</button>
+        <button id="btnReset" class="btn">Reset</button>
+      </div>
+    </header>
+
+    <div class="hint">Click anywhere in space to launch a test probe into the central gravity well</div>
+  </div>
+  <script src="src/space.js"></script>
+</body>
+</html>
